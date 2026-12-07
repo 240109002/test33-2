@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My application · SDU Smart Enrollment</title>
+<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div class="dashboard-shell">
+  <aside class="shell-sidebar" id="appSidebar" aria-label="Applicant navigation">
+    <a class="shell-brand" href="#/overview"><span class="shell-brand-mark">SDU</span><span>SDU Smart Enrollment<small>Applicant portal</small></span></a>
+    <nav class="shell-nav" aria-label="Applicant portal">
+      <div class="nav-section">Main</div>
+      <a href="#/overview" data-route-link="overview"><span class="nav-icon" data-icon="home"></span><span class="nav-label">Overview</span></a>
+      <div class="nav-section">Application</div>
+      <a href="#/documents" data-route-link="documents"><span class="nav-icon" data-icon="file"></span><span class="nav-label">Documents</span><span class="nav-count" id="countDocs" hidden></span></a>
+      <a href="#/unt" data-route-link="unt"><span class="nav-icon" data-icon="chart"></span><span class="nav-label">UNT results</span></a>
+      <a href="#/faculty" data-route-link="faculty"><span class="nav-icon" data-icon="building"></span><span class="nav-label">Faculty &amp; program</span></a>
+      <div class="nav-section">Services</div>
+      <a href="#/deadlines" data-route-link="deadlines"><span class="nav-icon" data-icon="calendar"></span><span class="nav-label">Deadlines</span></a>
+      <a href="#/notifications" data-route-link="notifications"><span class="nav-icon" data-icon="bell"></span><span class="nav-label">Notifications</span><span class="nav-count" id="countNotes" hidden></span></a>
+      <a href="#/dorm" data-route-link="dorm"><span class="nav-icon" data-icon="bed"></span><span class="nav-label">Dormitory</span></a>
+      <a href="#/help" data-route-link="help"><span class="nav-icon" data-icon="help"></span><span class="nav-label">Help &amp; FAQ</span></a>
+    </nav>
+  </aside>
+
+  <header class="shell-header">
+    <button class="menu-toggle" id="shellMenuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="appSidebar"><span></span></button>
+    <div class="shell-header-title"><h1 id="routeHeading">Overview</h1></div>
+    <div class="shell-header-user user-menu" data-user-menu></div>
+  </header>
+
+  <main class="shell-main">
+    <div class="workspace-scroll">
+      <div class="workspace-inner">
+        <ol class="enrollment-stepper five no-print" id="stepper" aria-label="Enrollment progress"></ol>
+        <div id="globalError" class="banner error-banner" role="alert" hidden></div>
+        <div id="globalNotice"></div>
+
+        <section class="route-view" data-route-view="overview">
+          <div id="overviewBox"><div class="loading-state">Loading your application…</div></div>
+        </section>
+
+        <section class="route-view" data-route-view="documents" hidden>
+          <div id="docsSummary"></div>
+          <div class="doc-grid" id="docsList"></div>
+        </section>
+
+        <section class="route-view" data-route-view="unt" hidden>
+          <div id="untBox"></div>
+        </section>
+
+        <section class="route-view" data-route-view="faculty" hidden>
+          <div id="applyBar"></div>
+          <div id="facultyNotice"></div>
+          <div class="faculty-grid" id="facultyList"></div>
+          <div id="printSheet" class="print-sheet"></div>
+        </section>
+
+        <section class="route-view" data-route-view="deadlines" hidden>
+          <div class="route-title route-title-actions"><button class="btn secondary" type="button" data-dl-ics-all>Add all to my calendar</button></div>
+          <div id="deadlineBox"></div>
+        </section>
+
+        <section class="route-view" data-route-view="notifications" hidden>
+          <div class="route-title route-title-actions"><label class="notice-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="noticeQ" type="search" placeholder="Search notifications, e.g. deadline" aria-label="Search notifications" autocomplete="off"></label><div class="route-actions"><button class="btn ghost" type="button" id="emailSettings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email notifications</button><button class="btn secondary" type="button" id="readAll">Mark all as read</button></div></div>
+          <section class="card notice-card"><div class="card-body"><ul class="notice-list" id="noticeList"></ul></div>
+            <nav class="pager" id="noticePager" aria-label="Notification pages" hidden>
+              <button class="btn ghost small" type="button" id="noticeNewer">← Newer</button>
+              <span class="pager-info" id="noticeInfo" aria-live="polite"></span>
+              <button class="btn secondary small" type="button" id="noticeMore">More →</button>
+            </nav></section>
+        </section>
+
+        <section class="route-view" data-route-view="dorm" hidden>
+          <p class="route-note">Applying for a dormitory place is optional and does not affect your admission.</p>
+          <section class="card"><div class="card-body" id="dormBox"></div></section>
+        </section>
+
+        <section class="route-view" data-route-view="help" hidden>
+          <div id="helpBox"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/validation.js"></script>
+<script src="js/api.js"></script>
+<script src="js/vendor/anime.umd.min.js"></script>
+<script src="js/vendor/motion.umd.min.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/usermenu.js"></script>
+<script src="js/sidebar.js"></script>
+<script src="js/faq-search.js"></script>
+<script src="js/help-widget.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration · SDU Smart Enrollment</title>
+<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body class="admin-page">
+<div class="dashboard-shell">
+  <aside class="shell-sidebar" id="appSidebar" aria-label="Administration navigation">
+    <a class="shell-brand" href="#/faculties"><span class="shell-brand-mark">SDU</span><span>SDU Smart Enrollment<small>Administration</small></span></a>
+    <nav class="shell-nav">
+      <div class="nav-section">Catalog</div>
+      <a href="#/faculties" data-route-link="faculties"><span class="nav-icon" data-icon="building"></span><span class="nav-label">Faculties</span></a>
+      <a href="#/programs" data-route-link="programs"><span class="nav-icon" data-icon="book"></span><span class="nav-label">Programs &amp; rules</span></a>
+      <a href="#/requirements" data-route-link="requirements"><span class="nav-icon" data-icon="check"></span><span class="nav-label">Document checklist</span></a>
+      <div class="nav-section">Communication</div>
+      <a href="#/deadlines" data-route-link="deadlines"><span class="nav-icon" data-icon="calendar"></span><span class="nav-label">Deadlines</span></a>
+      <a href="#/faq" data-route-link="faq"><span class="nav-icon" data-icon="help"></span><span class="nav-label">FAQ</span></a>
+      <a href="#/announcements" data-route-link="announcements"><span class="nav-icon" data-icon="megaphone"></span><span class="nav-label">Announcements</span></a>
+      <div class="nav-section">System</div>
+      <a href="#/settings" data-route-link="settings"><span class="nav-icon" data-icon="settings"></span><span class="nav-label">Settings</span></a>
+      <a href="#/users" data-route-link="users"><span class="nav-icon" data-icon="users"></span><span class="nav-label">Users &amp; staff</span></a>
+      <a href="#/resets" data-route-link="resets"><span class="nav-icon" data-icon="key"></span><span class="nav-label">Password resets</span><span class="nav-count" id="countResets" hidden></span></a>
+      <a href="#/audit" data-route-link="audit"><span class="nav-icon" data-icon="shield"></span><span class="nav-label">Audit log</span></a>
+    </nav>
+  </aside>
+
+  <header class="shell-header">
+    <button class="menu-toggle" id="shellMenuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="appSidebar"><span></span></button>
+    <div class="shell-header-title"><h1 id="routeHeading">Statistics</h1></div>
+    <div class="shell-header-user user-menu" data-user-menu></div>
+  </header>
+
+  <main class="shell-main">
+    <div class="workspace-scroll">
+      <div class="workspace-inner">
+        <div id="globalError" class="banner error-banner" role="alert" hidden></div>
+        <section class="route-view" data-route-view="faculties" hidden><div id="view-faculties"></div></section>
+        <section class="route-view" data-route-view="programs" hidden><div id="view-programs"></div></section>
+        <section class="route-view" data-route-view="requirements" hidden><div id="view-requirements"></div></section>
+        <section class="route-view" data-route-view="deadlines" hidden><div id="view-deadlines"></div></section>
+        <section class="route-view" data-route-view="faq" hidden><div id="view-faq"></div></section>
+        <section class="route-view" data-route-view="announcements" hidden><div id="view-announcements"></div></section>
+        <section class="route-view" data-route-view="settings" hidden><div id="view-settings"></div></section>
+        <section class="route-view" data-route-view="users" hidden><div id="view-users"></div></section>
+        <section class="route-view" data-route-view="resets" hidden><div id="view-resets"></div></section>
+        <section class="route-view" data-route-view="audit" hidden><div id="view-audit"></div></section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/validation.js"></script>
+<script src="js/api.js"></script>
+<script src="js/vendor/anime.umd.min.js"></script>
+<script src="js/vendor/motion.umd.min.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/usermenu.js"></script>
+<script src="js/sidebar.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

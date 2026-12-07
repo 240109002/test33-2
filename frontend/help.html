@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help &amp; FAQ · SDU Smart Enrollment</title>
+<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<header class="public-header"><a class="shell-brand" href="/index.html"><span class="shell-brand-mark">SDU</span><span>SDU Smart Enrollment</span></a><a class="btn small" id="headerAction" href="/login.html">Log in or register</a></header>
+<main class="public-main">
+  <div class="page-intro">
+    <p class="eyebrow">Suleyman Demirel University admissions</p>
+    <h1>Help &amp; FAQ</h1>
+    <p class="lead">Answers to common questions about applying through SDU Smart Enrollment.</p>
+  </div>
+  <div id="helpBox"></div>
+  <section class="card" style="margin-top:16px"><div class="card-header"><h3>Faculties and programs</h3></div><div class="card-body" id="catalog"><div class="loading-state">Loading…</div></div></section>
+</main>
+<script src="js/api.js"></script>
+<script src="js/vendor/anime.umd.min.js"></script>
+<script src="js/vendor/motion.umd.min.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/faq-search.js"></script>
+<script src="js/help-widget.js"></script>
+<script>
+  if (getToken() && getUser()) {
+    const homes = { applicant: "/dashboard.html", officer: "/officer.html", admin: "/admin.html" };
+    const link = document.getElementById("headerAction");
+    link.href = homes[getUser().role] || "/dashboard.html";
+    link.textContent = "Open my dashboard";
+  }
+  HelpWidget.mount(document.getElementById("helpBox"));
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
+  api("/public/info").then((info) => {
+    document.getElementById("catalog").innerHTML = `<p class="muted small" style="margin-bottom:12px">Admission ${esc(info.admission_year)} · applications ${info.applications_open ? "open" : "closed"}. Program data on this platform is maintained by the admissions office; items marked unverified must be confirmed with SDU.</p>
+      <div class="faculty-grid">${info.faculties.map((f) => `<article class="faculty-card"><div class="cluster"><span class="faculty-code">${esc(f.code)}</span><h3>${esc(f.name)}</h3></div><p class="muted small">${esc(f.description || "")}</p><ul>${f.programs.map((p) => `<li>${esc(p.code)} ${esc(p.name)}</li>`).join("")}</ul></article>`).join("")}</div>`;
+  }).catch((error) => { document.getElementById("catalog").textContent = error.message; });
+</script>
+</body>
+</html>

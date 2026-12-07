@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDU Smart Enrollment</title>
+<meta name="description" content="SDU Smart Enrollment: the online admissions portal for Suleyman Demirel University bachelor's applicants.">
+<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" as="image" href="img/sdu-campus.jpg" media="(min-width: 768px)">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body class="home">
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <header class="hero-top">
+    <a class="hero-brand" href="/index.html"><span class="shell-brand-mark">SDU</span><span>SDU Smart Enrollment</span></a>
+    <nav class="hero-nav" aria-label="Main">
+      <a href="/help.html">FAQ</a>
+      <a href="/login.html" id="navLogin">Log in</a>
+      <a class="hero-pill" href="/login.html#register" id="navApply">Apply now</a>
+    </nav>
+  </header>
+
+  <div class="hero-content">
+    <img class="hero-logo" src="img/sdu-logo.png" alt="SDU University, founded in 1996" width="260" height="260">
+    <p class="hero-eyebrow">Suleyman Demirel University · Kaskelen</p>
+    <h1 id="heroTitle">Your path to SDU<br>starts here</h1>
+    <div class="hero-actions">
+      <a class="hero-btn primary" href="/login.html#register" id="heroApply">Apply now</a>
+      <a class="hero-btn ghost" href="/login.html" id="heroLogin">Log in</a>
+    </div>
+  </div>
+
+
+  <footer class="hero-footer about-contact">
+    <span>Abylai Khan St. 1/1, Kaskelen</span>
+    <a href="tel:+77273079565">+7 (727) 307 95 65</a>
+    <a href="mailto:info@sdu.edu.kz">info@sdu.edu.kz</a>
+    <a href="https://sdu.edu.kz/ru/" target="_blank" rel="noopener">sdu.edu.kz ↗</a>
+  </footer>
+</section>
+
+<script src="js/api.js"></script>
+<script src="js/vendor/anime.umd.min.js"></script>
+<script src="js/vendor/motion.umd.min.js"></script>
+<script src="js/motion.js"></script>
+<script>
+  // Signed-in users go straight to their own account from the home page buttons.
+  const HOME = { officer: "/officer.html", admin: "/admin.html", applicant: "/dashboard.html" };
+  if (getToken() && getUser()) {
+    const home = HOME[getUser().role] || "/dashboard.html";
+    for (const id of ["navLogin", "heroLogin"]) { const a = document.getElementById(id); a.href = home; a.textContent = "My account"; }
+    for (const id of ["navApply", "heroApply"]) document.getElementById(id).href = home;
+  }
+</script>
+</body>
+</html>

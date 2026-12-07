@@ -1,0 +1,13 @@
+{
+  "name": "sdu-smart-enrollment",
+  "private": true,
+  "description": "Helper scripts; the application lives in backend/ (API + serves frontend/).",
+  "scripts": {
+    "setup": "npm --prefix backend install",
+    "start": "npm --prefix backend start",
+    "seed": "npm --prefix backend run seed",
+    "test": "npm --prefix backend test",
+    "migrate": "npm --prefix backend run migrate",
+    "backup": "npm --prefix backend run backup"
+  }
+}

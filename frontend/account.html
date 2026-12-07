@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile · SDU Smart Enrollment</title>
+<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body class="account-page">
+<div class="dashboard-shell single">
+  <header class="shell-header">
+    <a class="shell-brand inline" href="#" data-home-link><span class="shell-brand-mark">SDU</span><span>SDU Smart Enrollment</span></a>
+    <a class="back-home" href="#" data-home-link>&larr; <span class="long">Back to </span><span data-home-label>My application</span></a>
+    <div class="shell-header-user user-menu" data-user-menu></div>
+  </header>
+  <main class="shell-main"><div class="workspace-scroll"><div class="workspace-inner account-inner">
+    <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb"></nav>
+    <div id="globalError" class="banner error-banner" aria-live="polite" hidden></div>
+
+    <div class="profile-layout">
+      <section class="card profile-side" aria-labelledby="heroName"><div class="card-body">
+        <div class="avatar-wrap">
+          <span class="avatar-lg" id="heroAvatar" aria-hidden="true">?</span>
+          <label class="avatar-edit" for="avatarInput" title="Change photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="sr-only">Change photo</span></label>
+          <input type="file" id="avatarInput" class="sr-only" accept="image/png,image/jpeg,image/webp">
+        </div>
+        <div class="avatar-actions"><button class="btn ghost small" type="button" id="avatarPick">Upload photo</button><button class="btn ghost small" type="button" id="avatarRemove" hidden>Remove</button></div>
+        <h2 id="heroName">Loading...</h2>
+        <div class="profile-meta" id="heroMeta"></div>
+        <dl class="profile-facts" id="profileFacts"></dl>
+      </div></section>
+      <div class="profile-main">
+        <section class="card"><div class="card-header"><h3>Personal details</h3></div><div class="card-body">
+          <form id="profileForm" novalidate>
+            <div class="banner error-banner error-summary" data-error-summary hidden aria-live="assertive"></div>
+            <div class="banner warning-banner" id="nameReview" hidden></div>
+            <div class="form-grid three">
+              <div class="field"><label for="lastName">Last name<span class="required-mark">*</span></label><input id="lastName" name="last_name" autocomplete="family-name" maxlength="60"></div>
+              <div class="field"><label for="firstName">First name<span class="required-mark">*</span></label><input id="firstName" name="first_name" autocomplete="given-name" maxlength="60"></div>
+              <div class="field"><label for="middleName">Middle name / patronymic</label><input id="middleName" name="middle_name" autocomplete="additional-name" maxlength="60"></div>
+            </div>
+            <div class="form-grid three">
+              <div class="field email-field"><div class="label-row"><label for="email">Email</label><button class="btn ghost small" type="button" id="emailChange">Change</button></div><input id="email" name="email" type="email" readonly title="Use Change to set a new email: we confirm it with a code."><div class="field-hint pending-email" id="emailPending" hidden></div></div>
+              <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 XXX XXX XX XX"></div>
+              <div class="field"><label for="iin">IIN</label><input id="iin" name="iin_masked" readonly title="The IIN cannot be changed; contact the admissions office if it is wrong."></div>
+            </div>
+            <div class="form-actions"><button class="btn" type="submit" id="profileSave">Save changes</button><button class="btn ghost" type="button" id="profileReset">Reset</button></div>
+          </form>
+        </div></section>
+        <section class="card"><div class="card-header"><h3>Password</h3></div><div class="card-body">
+          <form id="passwordForm" novalidate>
+            <div class="banner error-banner error-summary" data-error-summary hidden aria-live="assertive"></div>
+            <div class="form-grid three">
+              <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" name="current_password" type="password" autocomplete="current-password"></div>
+              <div class="field"><label for="newPassword">New password</label><input id="newPassword" name="new_password" type="password" autocomplete="new-password"><span class="password-strength" id="newPasswordStrength" hidden></span></div>
+              <div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" name="confirm_password" type="password" autocomplete="new-password"></div>
+            </div>
+            <div class="form-actions"><button class="btn" type="submit" id="passwordSave">Change password</button></div>
+          </form>
+        </div></section>
+      </div>
+    </div>
+
+  </div></div></main>
+</div>
+<script src="js/validation.js"></script>
+<script src="js/api.js"></script>
+<script src="js/vendor/anime.umd.min.js"></script>
+<script src="js/vendor/motion.umd.min.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/usermenu.js"></script>
+<script src="js/account-security.js"></script>
+<script>
+  requireLogin();
+  const sessionUser = getUser() || {};
+  const HOMES = { applicant: ["dashboard.html#/overview", "My application"], officer: ["officer.html#/overview", "Officer dashboard"], admin: ["admin.html#/faculties", "Admin dashboard"] };
+  const ROLE_NAMES = { applicant: "Applicant", officer: "Admission officer", admin: "Administrator" };
+  const [homeHref, homeLabel] = HOMES[sessionUser.role] || HOMES.applicant;
+  document.querySelectorAll("[data-home-link]").forEach((a) => (a.href = homeHref));
+  document.querySelectorAll("[data-home-label]").forEach((el) => (el.textContent = homeLabel));
+  let profile = null;
+
+  function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c])); }
+  document.getElementById("breadcrumbs").innerHTML = `<a href="${homeHref}">${escapeHtml(homeLabel)}</a><span class="separator">/</span><span aria-current="page">Profile</span>`;
+  /* ---- Profile ---- */
+  const profileForm = document.getElementById("profileForm");
+  const passwordForm = document.getElementById("passwordForm");
+  const profileValidation = Validation.setupFormValidation(profileForm, {
+    last_name: (v) => Validation.name(v, "Last name"),
+    first_name: (v) => Validation.name(v, "First name"),
+    middle_name: (v) => Validation.name(v, "Middle name", false),
+    phone: (v) => (profile && v === profile.phone) ? "" : Validation.phone(v),
+  }, { phoneField: "phone" });
+  const passwordValidation = Validation.setupFormValidation(passwordForm, {
+    current_password: (v) => v ? "" : "Current password is required",
+    new_password: (v, all) => { const m = Validation.password(v); if (m) return m.replace(/^password/, "New password"); return v === all.current_password ? "Choose a password different from the current one" : ""; },
+    confirm_password: (v, all) => !v ? "Confirm the new password" : v === all.new_password ? "" : "Passwords do not match",
+  }, { passwordField: "new_password", strengthTarget: "#newPasswordStrength" });
+
+  function fillProfile(p) {
+    profile = p;
+    const name = p.full_name || ROLE_NAMES[p.role] || "Account";
+    document.getElementById("heroName").textContent = name;
+    showAvatar(p, name);
+    const created = p.created_at ? new Date(p.created_at.replace(" ", "T") + "Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "—";
+    const ver = p.verification || { status: "pending", label: "Unknown" };
+    document.getElementById("heroMeta").innerHTML = `<span>${escapeHtml(ROLE_NAMES[p.role] || p.role)}</span>${created !== "—" ? `<span>Member since ${escapeHtml(created)}</span>` : ""}`;
+    const fact = (label, value) => `<div><dt>${escapeHtml(label)}</dt><dd>${value}</dd></div>`;
+    document.getElementById("profileFacts").innerHTML = [
+      fact("Verification", `<span class="verify-pill ${escapeHtml(ver.status)}">${escapeHtml(ver.label)}</span>`),
+      fact("Signed in on", `<span class="sessions-fact"><span id="sessionsCount">…</span><button class="btn ghost small" type="button" id="sessionsManage">Manage</button></span>`),
+    ].join("");
+    document.getElementById("sessionsManage").onclick = () => AccountSecurity.openSessions({ onCount: showSessionCount });
+    refreshSessionCount();
+    profileForm.first_name.value = p.first_name || "";
+    profileForm.last_name.value = p.last_name || "";
+    profileForm.middle_name.value = p.middle_name || "";
+    const review = document.getElementById("nameReview");
+    review.hidden = !p.name_needs_review;
+    if (p.name_needs_review) review.textContent = `Your account was created with the single name “${p.legacy_full_name || ""}”. We split it automatically; please check the fields below and save to confirm.`;
+    profileForm.email.value = p.email || "";
+    const pending = document.getElementById("emailPending");
+    pending.hidden = !p.pending_email;
+    if (p.pending_email) pending.innerHTML = `Waiting for confirmation: <strong>${escapeHtml(p.pending_email.email)}</strong> · <button class="btn ghost small" type="button" id="emailEnterCode">Enter code</button>`;
+    const enter = document.getElementById("emailEnterCode");
+    if (enter) enter.onclick = openEmailChange;
+    profileForm.phone.value = p.phone || "";
+    profileForm.iin_masked.value = p.iin_masked || "";
+    if (window.UserMenu) UserMenu.update(p);
+  }
+
+  const PROFILE_FIELDS = { last_name: "Last name", first_name: "First name", middle_name: "Middle name", phone: "Phone" };
+
+  /* ---- Email change and signed-in devices (js/account-security.js) ---- */
+  function openEmailChange() {
+    if (!profile) return;
+    AccountSecurity.openEmailChange({
+      profile: { ...profile },
+      onChanged: (p, { quiet } = {}) => {
+        fillProfile({ ...profile, ...p });
+        if (!quiet) {
+          setSession(getToken(), { ...getUser(), email: p.email });
+          showToast(`Email changed to ${p.email}.`, "success");
+        }
+      },
+    });
+  }
+  document.getElementById("emailChange").addEventListener("click", openEmailChange);
+  function showSessionCount(data) {
+    const el = document.getElementById("sessionsCount");
+    if (!el) return;
+    const n = data.sessions.length + (data.current_tracked ? 0 : 1);
+    el.textContent = `${n} device${n === 1 ? "" : "s"}`;
+  }
+  function refreshSessionCount() {
+    AccountSecurity.loadSessions().then(showSessionCount).catch(() => {
+      const el = document.getElementById("sessionsCount");
+      if (el) el.textContent = "—";
+    });
+  }
+  function profileChanges() {
+    if (!profile) return [];
+    return Object.entries(PROFILE_FIELDS)
+      .filter(([key]) => String(profileForm[key].value).trim() !== String(profile[key] || "").trim())
+      .map(([key, label]) => `${label}: ${String(profile[key] || "").trim() || "(empty)"} → ${String(profileForm[key].value).trim() || "(empty)"}`);
+  }
+
+  profileForm.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!profileValidation.validateAll()) return;
+    const changes = profileChanges();
+    const confirmingNames = !changes.length && profile && profile.name_needs_review;
+    if (!changes.length && !confirmingNames) return showToast("Nothing to save: no field was changed.", "info");
+    if (confirmingNames) changes.push(`Last name: ${profile.last_name || "(empty)"}`, `First name: ${profile.first_name || "(empty)"}`, `Middle name: ${profile.middle_name || "(empty)"}`);
+    const confirmed = await openModal({
+      title: confirmingNames ? "Confirm your name?" : "Save these changes?",
+      message: changes.join("\n"),
+      confirmLabel: "Yes, save",
+    });
+    if (!confirmed) return;
+    const button = document.getElementById("profileSave");
+    button.disabled = true;
+    try {
+      const updated = await api("/profile", { method: "PUT", body: JSON.stringify({ first_name: profileForm.first_name.value, last_name: profileForm.last_name.value, middle_name: profileForm.middle_name.value, phone: profileForm.phone.value }) });
+      fillProfile(updated);
+      setSession(getToken(), { ...getUser(), full_name: updated.full_name, display_name: updated.full_name, first_name: updated.first_name, last_name: updated.last_name, email: updated.email, phone: updated.phone });
+      showToast("Profile saved.", "success");
+    } catch (error) {
+      if (error.errors && Object.keys(error.errors).length) profileValidation.setServerErrors(error.errors);
+      showToast(error.message, "error");
+    } finally { button.disabled = false; }
+  };
+  document.getElementById("profileReset").addEventListener("click", () => { if (profile) fillProfile(profile); });
+
+  passwordForm.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!passwordValidation.validateAll()) return;
+    const confirmed = await openModal({ title: "Change password", message: "Are you sure you want to change your password?", confirmLabel: "Yes, change" });
+    if (!confirmed) return;
+    const button = document.getElementById("passwordSave");
+    button.disabled = true;
+    try {
+      const changed = await api("/profile/password", { method: "PUT", body: JSON.stringify({ current_password: passwordForm.current_password.value, new_password: passwordForm.new_password.value, confirm_password: passwordForm.confirm_password.value }) });
+      // Other devices are signed out; this one continues with the new token.
+      if (changed.token) setSession(changed.token, getUser());
+      passwordForm.reset();
+      passwordForm.querySelectorAll(".is-valid,.is-invalid").forEach((el) => el.classList.remove("is-valid", "is-invalid"));
+      passwordForm.querySelectorAll(".field-message").forEach((el) => { el.textContent = ""; el.hidden = true; });
+      passwordForm.querySelectorAll(".field-check").forEach((el) => { el.textContent = ""; });
+      document.getElementById("newPasswordStrength").hidden = true;
+      showToast("Password changed.", "success");
+    } catch (error) {
+      if (error.errors && Object.keys(error.errors).length) passwordValidation.setServerErrors(error.errors);
+      showToast(error.message, "error");
+    } finally { button.disabled = false; }
+  };
+
+  /* ---- Profile photo ---- */
+  const avatarInput = document.getElementById("avatarInput");
+  const avatarRemove = document.getElementById("avatarRemove");
+  const avatarPick = document.getElementById("avatarPick");
+  async function showAvatar(p, name) {
+    const hero = document.getElementById("heroAvatar");
+    const initial = name.charAt(0).toUpperCase();
+    avatarRemove.hidden = !p.has_avatar;
+    avatarPick.textContent = p.has_avatar ? "Change photo" : "Upload photo";
+    if (!window.UserMenu) { hero.textContent = initial; return; }
+    UserMenu.paintAvatar(hero, null, initial);
+    const url = await UserMenu.loadAvatar(p);
+    UserMenu.paintAvatar(hero, url, initial);
+  }
+  // The photo is cropped to a centred square and scaled to 320 px in the browser, so it is small and looks right.
+  function squarePhoto(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 320;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, 320, 320);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 320, 320);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The photo could not be read."))), "image/jpeg", 0.9);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("This file is not an image we can read. Choose a JPG or PNG photo.")); };
+      img.src = url;
+    });
+  }
+  avatarPick.addEventListener("click", () => avatarInput.click());
+  avatarInput.addEventListener("change", async () => {
+    const file = avatarInput.files[0];
+    avatarInput.value = "";
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { showToast("Choose a JPG or PNG photo.", "error"); return; }
+    if (file.size > 15 * 1024 * 1024) { showToast("The photo is too large (15 MB max).", "error"); return; }
+    avatarPick.disabled = true;
+    try {
+      const form = new FormData();
+      form.append("file", await squarePhoto(file), "avatar.jpg");
+      fillProfile(await api("/profile/avatar", { method: "PUT", body: form }));
+      showToast("Photo updated.", "success");
+    } catch (error) { showToast(error.message, "error"); }
+    finally { avatarPick.disabled = false; }
+  });
+  avatarRemove.addEventListener("click", async () => {
+    const ok = await openModal({ title: "Remove photo", message: "Remove your profile photo? Your initial will be shown instead.", confirmLabel: "Remove", danger: true });
+    if (!ok) return;
+    try { fillProfile(await api("/profile/avatar", { method: "DELETE" })); showToast("Photo removed.", "success"); }
+    catch (error) { showToast(error.message, "error"); }
+  });
+
+  api("/profile").then((p) => {
+    fillProfile(p);
+    if (p.preferences) savePrefsLocally(p.preferences);
+  }).catch((error) => { const box = document.getElementById("globalError"); box.textContent = error.message; box.hidden = false; });
+</script>
+</body>
+</html>

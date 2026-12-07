@@ -1,0 +1,33 @@
+{
+  "name": "sdu-smart-enrollment-backend",
+  "version": "2.0.0",
+  "description": "SDU Smart Enrollment: admissions platform for Suleyman Demirel University applicants",
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20 <27"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node seed.js",
+    "seed:demo": "node seed.js --demo-applicant",
+    "backup": "node scripts/backup.js",
+    "test": "node --test --test-concurrency=1",
+    "rebuild-sqlite": "npm rebuild better-sqlite3",
+    "secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\"",
+    "check-sqlite": "node -e \"const D=require('better-sqlite3');const db=new D(':memory:');console.log('better-sqlite3 OK, SQLite', db.prepare('select sqlite_version() v').get().v, 'on', process.platform, process.arch, 'Node', process.version)\"",
+    "mail:test": "node scripts/send-test-mail.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.132.1",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^12.4.1",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "nodemailer": "^10.0.15",
+    "unpdf": "1.8.1"
+  }
+}

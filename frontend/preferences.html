@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDU Smart Enrollment</title>
+<link rel="icon" href="/favicon.png" type="image/png">
+</head>
+<body>
+<p>The theme is now switched with the moon / sun button at the top of every page. <a href="/dashboard.html">Continue</a></p>
+<script src="js/api.js"></script>
+<script src="js/vendor/anime.umd.min.js"></script>
+<script src="js/vendor/motion.umd.min.js"></script>
+<script src="js/motion.js"></script>
+<script>
+  // Old bookmarks: the Preferences page was replaced by the theme button in the header.
+  const user = getUser();
+  location.replace(user ? HOME_BY_ROLE[user.role] || "/dashboard.html" : "/login.html");
+</script>
+</body>
+</html>

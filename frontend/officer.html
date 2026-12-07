@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admissions office · SDU Smart Enrollment</title>
+<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body class="officer-page">
+<div class="dashboard-shell">
+  <aside class="shell-sidebar" id="appSidebar" aria-label="Admissions office navigation">
+    <a class="shell-brand" href="#/overview"><span class="shell-brand-mark">SDU</span><span>SDU Smart Enrollment<small>Admissions office</small></span></a>
+    <nav class="shell-nav">
+      <a href="#/overview" data-route-link="overview"><span class="nav-icon" data-icon="inbox"></span><span class="nav-label">Applications</span></a>
+      <a href="#/documents" data-route-link="documents"><span class="nav-icon" data-icon="file"></span><span class="nav-label">Document queue</span><span class="nav-count" id="countDocs" hidden></span></a>
+      <a href="#/dorm" data-route-link="dorm"><span class="nav-icon" data-icon="bed"></span><span class="nav-label">Dormitory</span><span class="nav-count" id="countDorm" hidden></span></a>
+      <a href="#/notifications" data-route-link="notifications"><span class="nav-icon" data-icon="bell"></span><span class="nav-label">Notifications</span></a>
+    </nav>
+  </aside>
+
+  <header class="shell-header">
+    <button class="menu-toggle" id="shellMenuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="appSidebar"><span></span></button>
+    <div class="shell-header-title"><h1 id="routeHeading">Applications</h1></div>
+    <div class="shell-header-user user-menu" data-user-menu></div>
+  </header>
+
+  <main class="shell-main">
+    <div class="workspace-scroll">
+      <div class="workspace-inner">
+        <div id="globalError" class="banner error-banner" role="alert" hidden></div>
+
+        <section class="route-view" data-route-view="overview">
+          <section class="review-start" aria-label="Review workflow">
+            <div>
+              <h2>Review applications</h2>
+              <ol class="review-steps"><li>Review documents</li><li>Verify UNT</li><li>Record decision</li></ol>
+            </div>
+            <a class="btn" href="#/documents" data-pending-docs>Open document queue</a>
+          </section>
+          <div class="status-tiles" id="statusTiles"></div>
+          <section class="card list-card" style="margin-top:16px"><div class="card-body">
+            <form class="filter-bar" id="appFilters" novalidate>
+              <div class="field"><label for="fQ">Search</label><input id="fQ" name="q" type="search" placeholder="Name, IIN, email or application number" autocomplete="off"></div>
+              <div class="field"><label for="fStatus">Status</label><select id="fStatus" name="status"></select></div>
+              <div class="field"><label for="fFaculty">Faculty</label><select id="fFaculty" name="faculty_id"><option value="">All faculties</option></select></div>
+              <div class="field"><label for="fPending">Waiting for</label><select id="fPending" name="pending"><option value="">Anything</option><option value="documents">Document review</option><option value="unt">UNT verification</option></select></div>
+              <div class="field"><label for="fProgram">Program</label><select id="fProgram" name="program_id"><option value="">All programs</option></select></div>
+              <div class="field"><label for="fSort">Sort by</label><select id="fSort" name="sort"><option value="updated">Last updated</option><option value="created">Newest</option><option value="score">UNT score</option><option value="name">Name</option></select></div>
+            </form>
+            <div class="table-wrap" style="margin-top:12px"><table class="data-table responsive"><thead><tr><th>Application</th><th>Applicant</th><th>Program</th><th class="num">UNT</th><th>Documents</th><th>Status</th><th>Updated</th></tr></thead><tbody id="appRows"></tbody></table></div>
+            <div class="pager" id="appPager"></div>
+          </div></section>
+        </section>
+
+        <section class="route-view" data-route-view="application" hidden>
+          <div class="route-title"><div><p class="eyebrow"><a href="#/overview">← All applications</a></p><h2 id="detailTitle">Application</h2><p class="lead" id="detailLead"></p></div><div id="detailStatus"></div></div>
+          <div id="detailBox"></div>
+        </section>
+
+        <section class="route-view" data-route-view="documents" hidden>
+          <section class="review-start" aria-label="Document review workflow">
+            <div>
+              <h2>Review documents</h2>
+              <ol class="review-steps"><li>Open a file</li><li>Check the document</li><li>Save a decision</li></ol>
+            </div>
+            <a class="btn secondary" href="#/overview">All applications</a>
+          </section>
+          <section class="card list-card"><div class="card-body">
+            <form class="filter-bar" id="docFilters" novalidate>
+              <div class="field"><label for="dQ">Search</label><input id="dQ" name="q" type="search" placeholder="Name, IIN or document" autocomplete="off"></div>
+              <div class="field"><label for="dStatus">Status</label><select id="dStatus" name="status"><option value="under_review">Under review</option><option value="correction_required">Correction required</option><option value="rejected">Rejected</option><option value="approved">Approved</option><option value="all">All</option></select></div>
+            </form>
+            <div class="table-wrap" style="margin-top:12px"><table class="data-table responsive"><thead><tr><th>Document</th><th>Applicant</th><th>Uploaded</th><th>Status</th><th></th></tr></thead><tbody id="docRows"></tbody></table></div>
+            <div class="pager" id="docPager"></div>
+          </div></section>
+        </section>
+
+        <section class="route-view" data-route-view="dorm" hidden>
+          <div class="route-title"><div><p class="eyebrow">Housing</p><h2>Dormitory requests</h2><p class="lead" id="dormLead"></p></div></div>
+          <section class="card"><div class="card-body"><div class="table-wrap"><table class="data-table responsive"><thead><tr><th>Application</th><th>Applicant</th><th>Program</th><th>Requested</th><th>Status</th><th></th></tr></thead><tbody id="dormRows"></tbody></table></div></div></section>
+        </section>
+
+        <section class="route-view" data-route-view="notifications" hidden>
+          <div class="route-title"><div><p class="eyebrow">Updates</p><h2>Notifications</h2></div></div>
+          <section class="card"><div class="card-body"><ul class="notice-list" id="noticeList"></ul></div></section>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/validation.js"></script>
+<script src="js/api.js"></script>
+<script src="js/vendor/anime.umd.min.js"></script>
+<script src="js/vendor/motion.umd.min.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/usermenu.js"></script>
+<script src="js/sidebar.js"></script>
+<script src="js/officer.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+backend/.env
+backend/data/university.db*
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+backend/data/backups/
+.DS_Store

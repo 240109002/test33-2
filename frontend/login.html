@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · SDU Smart Enrollment</title>
+<meta name="description" content="Log in or create an applicant account for SDU Smart Enrollment.">
+<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body class="auth-page">
+<div class="auth-split">
+  <aside class="auth-visual" aria-hidden="true">
+    <a class="hero-brand" href="/index.html" tabindex="-1"><span class="shell-brand-mark">SDU</span><span>SDU Smart Enrollment</span></a>
+    <div class="auth-visual-text">
+      <img class="auth-logo" src="img/sdu-logo.png" alt="" width="260" height="260">
+      <p class="hero-eyebrow">Suleyman Demirel University</p>
+      <p class="auth-visual-title">Your application, step by step</p>
+    </div>
+  </aside>
+  <div class="auth-side">
+    <a class="auth-back" href="/index.html">← Back to home</a>
+    <main class="auth-main">
+    <div class="auth-wrap">
+      <div id="expiredBanner" class="banner info-banner" hidden>Your session has ended. Please log in again.</div>
+      <nav class="tabs" aria-label="Account access">
+        <a href="#login" class="active" id="tabLogin">Log in</a>
+        <a href="#register" id="tabRegister">Register</a>
+      </nav>
+
+      <form id="loginForm" class="card" novalidate>
+        <div class="card-body">
+          <h2 style="margin-bottom:12px">Welcome back</h2>
+          <div class="banner error-banner error-summary" data-error-summary hidden aria-live="assertive"></div>
+          <div id="loginErr" class="banner error-banner" aria-live="polite" hidden></div>
+          <div class="field"><label for="loginIdentifier">IIN or email</label><input id="loginIdentifier" name="login" type="text" autocomplete="username" placeholder="12-digit IIN or email"><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span></div>
+          <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password"><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span></div>
+          <div class="auth-links"><a href="/forgot-password.html">Forgot password?</a></div>
+          <button class="btn" type="submit" style="width:100%">Log in</button>
+        </div>
+      </form>
+
+      <form id="registerForm" class="card" hidden novalidate>
+        <div class="card-body">
+          <h2 style="margin-bottom:4px">Create an applicant account</h2>
+          <p class="muted small" style="margin-bottom:12px">Enter your name exactly as it appears on your ID card. Fields marked <span class="required-mark">*</span> are required.</p>
+          <div class="banner error-banner error-summary" data-error-summary hidden aria-live="assertive"></div>
+          <div id="regErr" class="banner error-banner" aria-live="polite" hidden></div>
+          <div class="name-grid">
+            <div class="field"><label for="registerLast">Last name<span class="required-mark" aria-hidden="true">*</span></label><input id="registerLast" name="last_name" type="text" maxlength="60" autocomplete="family-name"><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span></div>
+            <div class="field"><label for="registerFirst">First name<span class="required-mark" aria-hidden="true">*</span></label><input id="registerFirst" name="first_name" type="text" maxlength="60" autocomplete="given-name"><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span></div>
+          </div>
+          <div class="field"><label for="registerMiddle">Middle name / patronymic <span class="muted small">(optional)</span></label><input id="registerMiddle" name="middle_name" type="text" maxlength="60" autocomplete="additional-name"><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span></div>
+          <div class="field"><label for="registerIin">IIN<span class="required-mark" aria-hidden="true">*</span></label><input id="registerIin" name="iin" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="12 digits from your ID card"><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span><div id="iinAvailability" class="availability-status" aria-live="polite"></div></div>
+          <div class="field"><label for="registerPhone">Phone number<span class="required-mark" aria-hidden="true">*</span></label><input id="registerPhone" name="phone" type="tel" placeholder="+7 700 000 00 00" autocomplete="tel"><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span></div>
+          <div class="field"><label for="registerEmail">Email<span class="required-mark" aria-hidden="true">*</span></label><input id="registerEmail" name="email" type="email" autocomplete="email"><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span><div id="emailAvailability" class="availability-status" aria-live="polite"></div><div id="emailDomainHint" class="domain-hint" aria-live="polite"></div></div>
+          <div class="field"><label for="registerPassword">Password<span class="required-mark" aria-hidden="true">*</span></label><input id="registerPassword" name="password" type="password" autocomplete="new-password"><span class="field-hint">At least 8 characters with a letter and a number.</span><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span><div id="passwordStrength" class="password-strength" aria-live="polite" hidden></div></div>
+          <div class="field"><label for="confirmPassword">Confirm password<span class="required-mark" aria-hidden="true">*</span></label><input id="confirmPassword" name="confirm_password" type="password" autocomplete="new-password"><div class="field-message" hidden></div><span class="field-check" aria-hidden="true"></span></div>
+          <div id="registerSuccess" class="banner success-banner" aria-live="polite" hidden>Account created. Opening your dashboard…</div>
+          <button class="btn" type="submit" style="width:100%">Create account</button>
+        </div>
+      </form>
+    </div>
+  </main>
+  </div>
+</div>
+
+<script src="js/validation.js"></script>
+<script src="js/api.js"></script>
+<script src="js/vendor/anime.umd.min.js"></script>
+<script src="js/vendor/motion.umd.min.js"></script>
+<script src="js/motion.js"></script>
+<script>
+  const expiredWhy = new URLSearchParams(location.search).get("expired");
+  if (expiredWhy) {
+    const b = document.getElementById("expiredBanner");
+    if (expiredWhy === "idle") b.textContent = "You were signed out after 30 minutes of inactivity to keep your account safe. Please log in again.";
+    b.hidden = false;
+  }
+  const HOME = { officer: "/officer.html", admin: "/admin.html", applicant: "/dashboard.html" };
+  if (getToken() && getUser()) location.replace(HOME[getUser().role] || "/dashboard.html");
+
+  const tabLogin = document.getElementById("tabLogin");
+  const tabRegister = document.getElementById("tabRegister");
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+  const loginValidation = Validation.setupFormValidation(loginForm, {
+    login: (value) => Validation.login(value),
+    password: (value) => Validation.required(value, "password"),
+  });
+  const registerValidation = Validation.setupFormValidation(registerForm, {
+    last_name: (value) => Validation.name(value, "Last name"),
+    first_name: (value) => Validation.name(value, "First name"),
+    middle_name: (value) => Validation.name(value, "Middle name", false),
+    iin: (value) => Validation.iin(value),
+    phone: (value) => Validation.phone(value),
+    email: (value) => Validation.email(value),
+    password: (value) => Validation.password(value),
+    confirm_password: (value, values) => (!value ? "Please confirm your password" : value === values.password ? "" : "Passwords do not match"),
+  }, { phoneField: "phone", passwordField: "password", strengthTarget: "#passwordStrength" });
+
+  // Live "already registered" checks for IIN and email (the server checks again on submit).
+  const availability = { iin: { pending: false, taken: false, blocked: false, request: 0 }, email: { pending: false, taken: false, blocked: false, request: 0 } };
+  const timers = {};
+  function showAvailability(name, state, text) {
+    const target = document.getElementById(`${name}Availability`);
+    target.className = `availability-status ${state}`;
+    target.replaceChildren(document.createTextNode(text));
+    if (state === "taken") {
+      const link = document.createElement("a");
+      link.href = "#login";
+      link.textContent = " Log in instead";
+      link.onclick = (event) => { event.preventDefault(); showTab("login"); document.getElementById("loginIdentifier").value = registerForm.elements[name].value.trim(); };
+      target.appendChild(link);
+    }
+  }
+  function setEmailHint() {
+    const input = document.getElementById("registerEmail");
+    const hint = document.getElementById("emailDomainHint");
+    const suggestion = Validation.suggestEmailDomain(input.value);
+    hint.replaceChildren();
+    if (!suggestion) return;
+    hint.appendChild(document.createTextNode(`${suggestion} `));
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Use suggestion";
+    button.onclick = () => {
+      const [local] = input.value.split("@");
+      input.value = `${local}@${suggestion.replace("Did you mean ", "").replace("?", "")}`;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    };
+    hint.appendChild(button);
+  }
+  async function checkAvailability(name) {
+    const input = registerForm.elements[name];
+    const value = name === "email" ? Validation.normalizeEmail(input.value) : input.value.trim();
+    const localError = name === "email" ? Validation.email(value) : Validation.iin(value);
+    const state = availability[name];
+    if (localError) { Object.assign(state, { pending: false, taken: false, blocked: false }); showAvailability(name, "", ""); return; }
+    const request = ++state.request;
+    Object.assign(state, { pending: true, taken: false, blocked: false });
+    showAvailability(name, "checking", "Checking…");
+    try {
+      const result = await api(`/auth/check?${new URLSearchParams({ [name]: value })}`);
+      if (request !== state.request) return;
+      state.pending = false;
+      state.taken = name === "email" ? result.emailTaken : result.iinTaken;
+      if (state.taken) showAvailability(name, "taken", `This ${name === "iin" ? "IIN" : "email"} is already registered.`);
+      else showAvailability(name, "available", "Available ✓");
+    } catch {
+      if (request !== state.request) return;
+      Object.assign(state, { pending: false, blocked: true });
+      showAvailability(name, "unavailable", "Unable to check availability. Try again.");
+    }
+  }
+  ["iin", "email"].forEach((name) => {
+    const input = registerForm.elements[name];
+    input.addEventListener("input", () => {
+      if (name === "email") setEmailHint();
+      if (name === "iin") input.value = input.value.replace(/\D/g, "").slice(0, 12);
+      availability[name].request += 1;
+      Object.assign(availability[name], { pending: true, taken: false, blocked: false });
+      showAvailability(name, "", "");
+      clearTimeout(timers[name]);
+      timers[name] = setTimeout(() => checkAvailability(name), 500);
+    });
+    input.addEventListener("blur", () => { clearTimeout(timers[name]); checkAvailability(name); });
+  });
+
+  function setSubmitting(form, submitting) {
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = submitting;
+    button.classList.toggle("loading", submitting);
+  }
+  function showServerError(box, error, validation) {
+    if (error.errors && Object.keys(error.errors).length) { validation.setServerErrors(error.errors); box.hidden = true; return; }
+    box.textContent = error.message;
+    box.hidden = false;
+  }
+  function showTab(which) {
+    const login = which !== "register";
+    tabLogin.classList.toggle("active", login);
+    tabRegister.classList.toggle("active", !login);
+    loginForm.hidden = !login;
+    registerForm.hidden = login;
+    document.title = `${login ? "Log in" : "Register"} · SDU Smart Enrollment`;
+  }
+  tabLogin.onclick = (e) => { e.preventDefault(); history.replaceState(null, "", "#login"); showTab("login"); };
+  tabRegister.onclick = (e) => { e.preventDefault(); history.replaceState(null, "", "#register"); showTab("register"); };
+  showTab(location.hash === "#register" ? "register" : "login");
+  window.addEventListener("hashchange", () => showTab(location.hash === "#register" ? "register" : "login"));
+  loginForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById("loginErr");
+    errBox.hidden = true;
+    if (!loginValidation.validateAll()) return;
+    setSubmitting(loginForm, true);
+    try {
+      const data = await api("/auth/login", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(loginForm))) });
+      setSession(data.token, data.user);
+      location.href = HOME[data.user.role] || "/dashboard.html";
+    } catch (err) { showServerError(errBox, err, loginValidation); }
+    finally { setSubmitting(loginForm, false); }
+  };
+
+  registerForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById("regErr");
+    errBox.hidden = true;
+    if (!registerValidation.validateAll()) return;
+    const availabilityErrors = {};
+    ["iin", "email"].forEach((name) => {
+      if (availability[name].taken) availabilityErrors[name] = `This ${name === "iin" ? "IIN" : "email"} is already registered`;
+    });
+    if (Object.keys(availabilityErrors).length) { registerValidation.setServerErrors(availabilityErrors); return; }
+    const body = Object.fromEntries(new FormData(registerForm));
+    body.email = Validation.normalizeEmail(body.email);
+    setSubmitting(registerForm, true);
+    try {
+      const data = await api("/auth/register", { method: "POST", body: JSON.stringify(body) });
+      setSession(data.token, data.user);
+      document.getElementById("registerSuccess").hidden = false;
+      setTimeout(() => (location.href = "/dashboard.html"), 600);
+    } catch (err) { showServerError(errBox, err, registerValidation); }
+    finally { setSubmitting(registerForm, false); }
+  };
+</script>
+</body>
+</html>
