@@ -1,5 +1,8 @@
-// Outgoing email over SMTP (nodemailer). Configured only through backend/.env (SMTP_* variables);
-// when SMTP_HOST is empty nothing is sent and callers must say so instead of pretending.
+// Outgoing email. Two ways, configured only through environment variables / backend/.env:
+// - BREVO_API_KEY set: sent over HTTPS through the Brevo API (works on hosts that block SMTP ports,
+//   such as Render's free plan, which blocks ports 25, 465 and 587).
+// - otherwise SMTP (nodemailer, SMTP_* variables).
+// When neither is configured nothing is sent and callers must say so instead of pretending.
 const nodemailer = require("nodemailer");
 
 let transport = null;
@@ -8,7 +11,19 @@ let transportKey = "";
 function settings() {
   const port = Number(process.env.SMTP_PORT) || 587;
   const secureRaw = String(process.env.SMTP_SECURE || "").toLowerCase();
+  const brevoKey = String(process.env.BREVO_API_KEY || "").trim();
+  if (brevoKey) {
+    return {
+      provider: "brevo",
+      host: "api.brevo.com (HTTPS API)",
+      port: 443,
+      secure: true,
+      key: brevoKey,
+      from: String(process.env.MAIL_FROM || "").trim() || String(process.env.SMTP_USER || "").trim(),
+    };
+  }
   return {
+    provider: "smtp",
     host: String(process.env.SMTP_HOST || "").trim(),
     port,
     secure: secureRaw ? ["1", "true", "yes"].includes(secureRaw) : port === 465,
@@ -20,7 +35,7 @@ function settings() {
 
 function isConfigured() {
   const s = settings();
-  return Boolean(s.host && s.from);
+  return Boolean((s.provider === "brevo" ? s.key : s.host) && s.from);
 }
 
 function getTransport() {
@@ -43,8 +58,31 @@ function getTransport() {
   return transport;
 }
 
+// "SDU Smart Enrollment <me@gmail.com>" -> { name, email }
+function parseAddress(value) {
+  const m = String(value || "").match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1].trim() || undefined, email: m[2].trim() } : { email: String(value || "").trim() };
+}
+
+async function sendViaBrevo(s, { to, subject, text, html }) {
+  const body = { sender: parseAddress(s.from), to: [{ email: to }], subject };
+  if (html) body.htmlContent = html;
+  if (text) body.textContent = text;
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": s.key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20_000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Brevo API ${res.status}: ${data.message || data.code || "request failed"}`);
+  return { messageId: data.messageId, accepted: [to] };
+}
+
 async function sendMail({ to, subject, text, html }) {
-  if (!isConfigured()) throw new Error("SMTP is not configured (set SMTP_HOST and MAIL_FROM in backend/.env).");
+  if (!isConfigured()) throw new Error("Email is not configured (set BREVO_API_KEY or SMTP_HOST, and MAIL_FROM).");
+  const s = settings();
+  if (s.provider === "brevo") return sendViaBrevo(s, { to, subject, text, html });
   const info = await getTransport().sendMail({ from: settings().from, to, subject, text, html });
   return { messageId: info.messageId, accepted: info.accepted };
 }
