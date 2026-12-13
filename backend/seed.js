@@ -65,11 +65,11 @@ db.transaction(() => {
 
 if (args.has("--demo-applicant")) {
   const { id, created: isNew } = ensureUser({
-    iin: iin("050315500000"),
+    iin: iin("061002551953"),
     email: process.env.SEED_APPLICANT_EMAIL || "applicant@sdu-enroll.local",
-    phone: "+7 707 123 45 67",
-    first: "Aruzhan",
-    last: "Demo",
+    phone: "+7 707 273 17 02",
+    first: "Torekhan",
+    last: "Tolen",
     role: "applicant",
     envName: "SEED_APPLICANT_PASSWORD",
   });
